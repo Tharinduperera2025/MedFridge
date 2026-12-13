@@ -1,0 +1,25 @@
+HUB module
+
+- ESP-32 c3 supermini
+- 18650 UPS module (5 V 1 A) + Lithium 18650 cell (2000-3500 mAh) + battery holder
+- 10k and 20k resistors (mains-sense divider)
+- Reed switch + magnet (door, GPIO5)
+- Active buzzer 3.3 V (GPIO6)
+- Dupont wires + pin headers
+- casing
+- 1N5817 diode (only if circuite shows backfeed),
+
+Sensor Module
+
+- ESP-32 c3 supermini
+- SHT-31
+- 4 Dupont wires (VCC, GND, SDA, SCL) + pin headers
+- casing
+- Lithium 18650 cell (2000-3500 mAh) + battery holder
+- TP battery chargin module
+
+
+
+
+
+
