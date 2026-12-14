@@ -1,15 +1,15 @@
 
 #include <WiFi.h>
 
-#define WIFI_SSID "Nonetwork"
-#define WIFI_PASSWORD "12345678"
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
 
 void setup() {
   Serial.begin(115200);
   delay(2000);
 
   Serial.println();
-  Serial.println("===== MedFridge WiFi Diagnostic =====");
+  Serial.println(" MedFridge WiFi Diagnostic ");
 
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
@@ -31,7 +31,7 @@ void setup() {
 
   Serial.println();
 
-  if (WiFi.status() == WL_CONNECTED) {
+  if (WiFi.status() WF_CONNECTED) {
     Serial.println("WIFI CONNECTED!");
 
     Serial.print("IP Address: ");
