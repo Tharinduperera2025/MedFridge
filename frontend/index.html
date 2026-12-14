@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ColdGuard</title>
+  <!-- Inter font from Google Fonts (falls back to the system font if offline) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650&display=swap" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- LOGIN PAGE -->
+  <section id="login-view" class="center">
+    <form id="login-form" class="card login-card">
+      <h1 class="brand">ColdGuard</h1>
+      <p class="muted" style="margin:0">Sign in to monitor your medicine fridges.</p>
+      <label>Username or email <input id="login-name" required autocomplete="username" /></label>
+      <label>Password <input id="login-pass" type="password" required autocomplete="current-password" /></label>
+      <button type="submit">Sign in</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </section>
+
+  <!-- MAIN APP (shown after login) -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <strong>ColdGuard</strong>
+      <nav id="nav">
+        <button class="tab" data-page="dashboard">Dashboard</button>
+        <button class="tab" data-page="history">History</button>
+        <button class="tab" data-page="alerts">Alerts</button>
+        <button class="tab admin-only" data-page="limits">Limits</button>
+        <button class="tab admin-only" data-page="users">Users</button>
+      </nav>
+      <span><span id="who" class="muted"></span> <button id="logout" class="ghost">Sign out</button></span>
+    </header>
+    <!-- red banner for critical situations -->
+    <div id="alert-banner" class="critical-banner" role="alert" hidden></div>
+
+    <!-- DASHBOARD -->
+    <main id="page-dashboard" class="grid" hidden>
+      <p id="unit-note" class="muted wide" style="margin:0"></p>
+      <div id="unit-list" class="wide units"></div>
+      <form id="unit-form" class="card wide admin-only" hidden>
+        <h2>Add unit</h2>
+        <div class="row">
+          <label>Unit ID <input id="unit-id" placeholder="fridge02" required></label>
+          <label>Name <input id="unit-name" placeholder="Pharmacy fridge"></label>
+          <label>Device username (given to the ESP32) <input id="unit-user" placeholder="fridge02-device" required autocomplete="off"></label>
+          <label>Device password (6+ characters) <input id="unit-pass" type="password" required minlength="6" autocomplete="new-password"></label>
+          <button type="submit">Add</button>
+        </div>
+        <p id="unit-msg" class="muted"></p>
+      </form>
+    </main>
+
+    <!-- HISTORY -->
+    <main id="page-history" class="grid" hidden>
+      <div class="wide page-head">
+        <h1>History</h1>
+        <div class="controls">
+          <select id="h-unit" class="compact" aria-label="Unit"></select>
+          <span class="seg" id="h-range"><button data-r="day">Day</button><button data-r="week">Week</button><button data-r="month">Month</button></span>
+          <span class="datenav"><button class="ghost" id="h-prev" aria-label="Earlier">&larr;</button><b id="h-label"></b><button class="ghost" id="h-next" aria-label="Later">&rarr;</button></span>
+        </div>
+      </div>
+      <div id="h-body" class="wide" style="display:grid;gap:16px;min-width:0"></div>
+    </main>
+
+    <!-- ALERTS -->
+    <main id="page-alerts" class="grid" hidden>
+      <div class="wide page-head">
+        <h1>Alerts</h1>
+        <div class="controls">
+          <select id="a-unit" class="compact" aria-label="Unit"></select>
+          <select id="a-type" class="compact" aria-label="Type"><option value="all">All types</option><option value="range">Out of range</option><option value="door">Door open</option><option value="power">Power lost</option></select>
+        </div>
+      </div>
+      <div class="card wide"><div id="a-list"></div></div>
+    </main>
+
+    <!-- LIMITS (admin only) -->
+    <main id="page-limits" class="grid" hidden>
+      <div class="wide page-head"><h1>Limits</h1></div>
+      <div class="card wide">
+        <h2>Storage profiles</h2>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Profile</th><th>Temp min °C</th><th>Temp max °C</th><th>Humidity max %</th><th>Warning margin °C</th><th>Door open limit (min)</th><th>Critical after (min out)</th><th>Critical beyond (°C)</th></tr></thead>
+          <tbody id="p-list"></tbody></table></div>
+        <p class="hint"><b>Warning margin:</b> a reading this close to a limit turns the card orange. <b>Door open limit:</b> a door that stays open longer than this becomes a warning and an alert; shorter openings are normal events. <b>Critical after / beyond:</b> out of range for this many minutes, or this many degrees past a limit, makes the day Critical. Take the limits from the product label or the manufacturer.</p>
+        <div class="row" style="margin-top:.8rem">
+          <label>New profile name <input id="p-name" placeholder="Insulin"></label>
+          <button type="button" id="p-add" class="ghost">Add profile</button>
+        </div>
+        <p id="p-msg" class="muted"></p>
+      </div>
+      <div class="card wide">
+        <h2>Units</h2>
+        <div style="overflow-x:auto"><table><thead><tr><th>Unit</th><th>Profile</th></tr></thead><tbody id="pu-list"></tbody></table></div>
+      </div>
+    </main>
+
+    <!-- USERS (admin only) -->
+    <main id="page-users" class="grid" hidden>
+      <div class="wide page-head"><h1>Users</h1></div>
+      <form id="user-form" class="card wide">
+        <h2>Create user</h2>
+        <div class="row">
+          <label>Username or email <input id="u-name" required /></label>
+          <label>Password (6+ characters) <input id="u-pass" type="password" minlength="6" required autocomplete="new-password" /></label>
+          <label>Display name <input id="u-display" /></label>
+          <label>Role
+            <select id="u-role"><option value="user">viewer</option><option value="admin">admin</option><option value="device">device (ESP32)</option></select>
+          </label>
+          <button type="submit">Create</button>
+        </div>
+        <p id="u-msg" class="muted"></p>
+      </form>
+      <div class="card wide"><h2>All users</h2>
+        <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr></thead><tbody id="u-list"></tbody></table></div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
