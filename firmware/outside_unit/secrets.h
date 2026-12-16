@@ -1,0 +1,6 @@
+#define WIFI_SSID       "Nonetwork"                     
+#define WIFI_PASSWORD   "12345678"
+#define API_KEY         "AIzaSyCW4Hp3GPRKIjgPR34dkv06gBlD_kSWX44"                     
+#define DATABASE_URL    "https://medfridge-ad6f7-default-rtdb.asia-southeast1.firebasedatabase.app"                     
+#define USER_EMAIL      "esp2"                     
+#define USER_PASSWORD   "esp@123"     
