@@ -31,7 +31,7 @@ void setup() {
 
   Serial.println();
 
-  if (WiFi.status() == WF_CONNECTED) {
+  if (WiFi.status() == WL_CONNECTED) {
     Serial.println("WIFI CONNECTED!");
 
     Serial.print("IP Address: ");
